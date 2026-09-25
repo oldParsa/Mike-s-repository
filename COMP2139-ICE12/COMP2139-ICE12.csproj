@@ -9,6 +9,18 @@
 
     <ItemGroup>
       <_ContentIncludedByDefault Remove="Views\Home1\Index.cshtml" />
+      <_ContentIncludedByDefault Remove="Views\Home\Home1\Create.cshtml" />
+      <_ContentIncludedByDefault Remove="Views\Home\Home1\Details.cshtml" />
+      <_ContentIncludedByDefault Remove="Views\Home\Home1\Index.cshtml" />
+    </ItemGroup>
+
+    <ItemGroup>
+      <PackageReference Include="Microsoft.VisualStudio.Web.CodeGeneration.Design" Version="9.0.12" />
+    </ItemGroup>
+
+    <ItemGroup>
+      <AdditionalFiles Include="Views\Project\Create.cshtml" />
+      <AdditionalFiles Include="Views\Project\Details.cshtml" />
     </ItemGroup>
 
 </Project>
