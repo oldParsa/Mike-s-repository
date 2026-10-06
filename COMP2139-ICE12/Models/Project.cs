@@ -2,6 +2,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace COMP2139_ICE12.Models;
 
+
 public class Project
 {
     // The unique identifier for the project.
