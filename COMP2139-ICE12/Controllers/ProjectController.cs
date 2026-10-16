@@ -2,7 +2,7 @@ using COMP2139_ICE12.Data;
 using COMP2139_ICE12.Models;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-namespace COMP2139_ICE.Controllers;
+namespace COMP2139_ICE12.Controllers;
 
 // Controller responsible for managing Project CRUD operations in the COMP2139 ICE application.
 public class ProjectController : Controller
@@ -36,27 +36,30 @@ public class ProjectController : Controller
     }
     
     // POST: Project/Create - Processes new project submission and saves it to the database.
-    [HttpPost]
-    [ValidateAntiForgeryToken]
+   
+    [HttpPost] 
+    [ValidateAntiForgeryToken] 
     public IActionResult Create(Project project) 
-    {
-        // Check if the submitted form data passes model validation rules
-        if (ModelState.IsValid)
-        {
-            // Add the new project entity to the database context
-           _context.Projects.Add(project);
-           
-            // Persist changes to the underlying database
-            _context.SaveChanges();
-            
-            // Redirect the user back to the Index action to view the project list
-            return RedirectToAction("Index");
-        }
-        
-        // If validation fails, re-render the create form with validation errors
-        return View(project);
+    { 
+        if (ModelState.IsValid) 
+        { 
+            // Convert to UTC before saving 
+            project.StartDate = ToUtc(project.StartDate); 
+            project.EndDate = ToUtc(project.EndDate); 
+            _context.Projects.Add(project); 
+            _context.SaveChanges(); 
+            return RedirectToAction("Index"); 
+        } 
+        return View(project); 
     } 
-    
+    private DateTime ToUtc(DateTime input) 
+    { 
+        if (input.Kind == DateTimeKind.Utc) 
+            return input; 
+        if (input.Kind == DateTimeKind.Unspecified) 
+            return DateTime.SpecifyKind(input, DateTimeKind.Utc); // assume local is already UTC 
+        return input.ToUniversalTime(); 
+    } 
     // GET: Project/Details/{id} - Displays details for a specific project.
     [HttpGet]
     public IActionResult Details(int id) 
@@ -105,7 +108,11 @@ public class ProjectController : Controller
 
         // Check if the submitted form data is valid
         //--Missing code
-        { 
+        if (ModelState.IsValid)
+        {
+            project.StartDate = ToUtc(project.StartDate);
+            project.EndDate = ToUtc(project.EndDate);
+        
             try 
             { 
                 // Mark the project entity as modified and save updates to the database
@@ -171,11 +178,10 @@ public class ProjectController : Controller
             //Remove the project entity from the database context then save changes to the database
           _context.Projects.Remove(project);
             _context.SaveChanges();
-
             // Redirect back to the Index action after successful deletion
             return RedirectToAction("Index");
         }
         // Return view if project was not found
-        return View(project);
+        return NotFound();
     }
 }
