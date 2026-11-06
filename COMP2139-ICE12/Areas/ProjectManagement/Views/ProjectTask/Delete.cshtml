@@ -1,4 +1,4 @@
-@model ProjectTask 
+@model COMP2139_ICE12.Areas.ProjectManagement.Models.ProjectTask 
 
 @{
     ViewData["Title"] = "Delete Task";
@@ -42,8 +42,8 @@
     <a asp-action="Index" asp-route-projectId="@Model.ProjectId" class="btn btn-secondary">Cancel</a>
 </form>
 
-@section Scripts {
-    @{
-        await Html.RenderPartialAsync("_ValidationScriptsPartial");
-    }
+@section Scripts { 
+    @{ 
+        await Html.RenderPartialAsync("_ValidationScriptsPartial"); 
+    } 
 }

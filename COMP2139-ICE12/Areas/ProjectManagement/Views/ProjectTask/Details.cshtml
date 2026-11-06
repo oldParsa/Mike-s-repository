@@ -1,4 +1,4 @@
-@model ProjectTask 
+@model COMP2139_ICE12.Areas.ProjectManagement.Models.ProjectTask 
 
 @{
     ViewData["Title"] = "Task Details";
@@ -38,8 +38,8 @@
     <a asp-action="Index" asp-route-projectId="@Model.ProjectId" class="btn btn-secondary">Back to List</a>
 </div>
 
-@section Scripts {
-    @{
-        await Html.RenderPartialAsync("_ValidationScriptsPartial");
-    }
+@section Scripts { 
+    @{ 
+        await Html.RenderPartialAsync("_ValidationScriptsPartial"); 
+    } 
 }
