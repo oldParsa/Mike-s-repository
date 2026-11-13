@@ -1,8 +1,11 @@
-namespace COMP2139_ICE12.Models;
+using System.ComponentModel.DataAnnotations;
+
+namespace COMP2139_ICE12.Areas.ProjectManagement.Models;
 
 public class ProjectTask
 {
     public int ProjectTaskId { get; set; }
+    [Display]
     public string Title { get; set; }
     public string Description { get; set; }
     

@@ -12,8 +12,8 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace COMP2139_ICE12.Migrations
 {
     [DbContext(typeof(ApplicationDbContext))]
-    [Migration("20261016130451_ProjectManagement")]
-    partial class ProjectManagement
+    [Migration("20261028170408_InitialCreate")]
+    partial class InitialCreate
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)

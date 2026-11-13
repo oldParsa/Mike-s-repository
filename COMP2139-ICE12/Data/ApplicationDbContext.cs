@@ -1,6 +1,6 @@
 
 
-using COMP2139_ICE12.Models;
+using COMP2139_ICE12.Areas.ProjectManagement.Models;
 using Microsoft.EntityFrameworkCore;
 namespace COMP2139_ICE12.Data;
 
@@ -11,6 +11,8 @@ public class ApplicationDbContext : DbContext
     {
         
     }
+    
+    
     
     public DbSet<Project> Projects { get; set; }
     public DbSet<ProjectTask> ProjectTasks { get; set; }

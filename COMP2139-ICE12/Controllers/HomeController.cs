@@ -7,6 +7,7 @@ namespace COMP2139_ICE12.Controllers;
 public class HomeController : Controller
 {
     private readonly ILogger<HomeController> _logger;
+    
 
     public HomeController(ILogger<HomeController> logger)
     {
@@ -15,6 +16,7 @@ public class HomeController : Controller
 
     public IActionResult Index()
     {
+       
         return View();
     }
 
@@ -27,14 +29,36 @@ public class HomeController : Controller
     {
         return View();
     }
-
-
+    
+    [HttpGet]
+    public IActionResult GeneralSearch(string searchString, string searchType)
+    {
+        if (searchType == "Projects")
+        {
+            return RedirectToAction("Search", "Project", new { searchString = searchString });
+        }
+        if (searchType == "Tasks")
+        {
+            return RedirectToAction("Search", "ProjectTask", new { searchString = searchString });
+        }
+        return RedirectToAction("Index");
+    }
+    
     [Route("Home/Error/{statusCode?}")]
     public IActionResult Error(int statusCode)
     {
-
         return View();
+    }
+    
+    // Lab 6 - NotFound() Action added
+    public IActionResult NotFound(int statusCode)
+    {
+        if (statusCode == 404)
+        {
+            return View("NotFound");
+        }
 
+        return View("Error");
     }
     
 

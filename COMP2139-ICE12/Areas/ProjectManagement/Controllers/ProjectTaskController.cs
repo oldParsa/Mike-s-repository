@@ -1,14 +1,17 @@
+using COMP2139_ICE12.Areas.ProjectManagement.Models;
 using COMP2139_ICE12.Data;
 using COMP2139_ICE12.Models;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 
-namespace COMP2139_ICE12.Controllers;
+namespace COMP2139_ICE12.Areas.ProjectManagement.Controllers;
 
 /// <summary>
 /// Controller responsible for managing project tasks.
 /// </summary>
+[Area("ProjectManagement")]
+[Route("ProjectTask")]
 public class ProjectTaskController : Controller
 {
     /// <summary>
@@ -30,7 +33,7 @@ public class ProjectTaskController : Controller
     /// </summary>
     /// <param name="projectId">The project identifier.</param>
     /// <returns>A list of project tasks.</returns>
-    [HttpGet]
+    [HttpGet("Index/{projectId:int?}")]
     public IActionResult Index(int projectId)
     {
         var tasks = _context.ProjectTasks
@@ -46,7 +49,7 @@ public class ProjectTaskController : Controller
     /// </summary>
     /// <param name="id">The task identifier.</param>
     /// <returns>The task details view.</returns>
-    [HttpGet]
+    [HttpGet("Details/{id:int}")]
     public IActionResult Details(int id)
     {
         var task = _context.ProjectTasks
@@ -68,7 +71,7 @@ public class ProjectTaskController : Controller
     /// <returns>The Create view.</returns>
     
     
-    [HttpGet]
+    [HttpGet("Create/{projectId:int}")]
     public IActionResult Create(int projectId)
     {
         var project = _context.Projects.Find(projectId);
@@ -91,7 +94,7 @@ public class ProjectTaskController : Controller
     /// </summary>
     /// <param name="task">The task to create.</param>
     /// <returns>Redirects to the task list if successful.</returns>
-    [HttpPost]
+    [HttpPost("Create/{projectId:int}")]
     [ValidateAntiForgeryToken]
     public IActionResult Create([Bind("Title", "Description", "ProjectId")] ProjectTask task)
     {
@@ -123,7 +126,7 @@ public class ProjectTaskController : Controller
     /// </summary>
     /// <param name="id">The task identifier.</param>
     /// <returns>The Edit view.</returns>
-    [HttpGet]
+    [HttpGet("Edit/{id:int}")]
     public IActionResult Edit(int id)
     {
         var task = _context.ProjectTasks
@@ -150,7 +153,7 @@ public class ProjectTaskController : Controller
     /// <param name="id">The task identifier.</param>
     /// <param name="task">The updated task information.</param>
     /// <returns>Redirects to the task list if successful.</returns>
-    [HttpPost]
+    [HttpPost("Edit/{id:int}")]
     [ValidateAntiForgeryToken]
     public IActionResult Edit(
         int id,
@@ -177,13 +180,38 @@ public class ProjectTaskController : Controller
 
         return View(task);
     }
+    [HttpGet("Search")]
+    public async Task<IActionResult> Search(int? projectId, string searchString)
+    {
+        var taskQuery = _context.ProjectTasks.AsQueryable();
+        bool searchPerformed = !string.IsNullOrWhiteSpace(searchString);
+
+        if (projectId.HasValue)
+        {
+            taskQuery = taskQuery.Where(
+                t => t.ProjectId == projectId.Value
+            );
+        }
+        if (searchPerformed)
+        {
+            searchString = searchString.ToLower();
+            taskQuery = taskQuery.Where(t => t.Title.ToLower().Contains(searchString) || (t.Description != null && t.Description.ToLower().Contains(searchString))
+            );
+        }
+
+        var tasks = await taskQuery.ToListAsync();
+        ViewBag.ProjectId = projectId;
+        ViewData["SearchPerformed"] = searchPerformed;
+        ViewData["SearchString"] = searchString;
+        return View("Index", tasks);
+    }
 
     /// <summary>
     /// Displays the Delete confirmation page.
     /// </summary>
     /// <param name="id">The task identifier.</param>
     /// <returns>The Delete confirmation view.</returns>
-    [HttpGet]
+    [HttpGet("Delete/{id:int}")]
     public IActionResult Delete(int id)
     {
         var task = _context.ProjectTasks
@@ -203,7 +231,7 @@ public class ProjectTaskController : Controller
     /// </summary>
     /// <param name="projectTaskId">The task identifier.</param>
     /// <returns>Redirects to the task list if successful.</returns>
-    [HttpPost, ActionName("DeleteConfirmed")]
+    [HttpPost("DeleteConfirmed/{projectTaskId:int}")]
     [ValidateAntiForgeryToken]
     public IActionResult DeleteConfirmed(int projectTaskId)
     {

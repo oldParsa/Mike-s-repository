@@ -1,5 +1,5 @@
 @* specifies that this view expects a Project object *@ 
-@model Project    
+@model COMP2139_ICE12.Areas.ProjectManagement.Models.Project    
 
 @{ 
     ViewData["Title"] = "Create Project"; // sets the title of the view to "Create Project". 
@@ -60,6 +60,7 @@
 The section Scripts block at the bottom includes client-side validation scripts 
 _ValidationScriptsPartial is by default available in Shared/ folder. 
 *@ 
+
 @section Scripts { 
     @{ 
         await Html.RenderPartialAsync("_ValidationScriptsPartial"); 

@@ -1,6 +1,7 @@
 using System.ComponentModel.DataAnnotations;
+using COMP2139_ICE12.Models;
 
-namespace COMP2139_ICE12.Models;
+namespace COMP2139_ICE12.Areas.ProjectManagement.Models;
 
 
 public class Project
@@ -12,10 +13,13 @@ public class Project
     // [Required]: Ensures this property must have a value when the object is validated.
     // required: A C# 11 feature that enforces initialization during object creation.
     [Required]
+    [StringLength(100)]
+    [Display(Name = "Project Name")]
     public required string Name { get; set; }
 
     // An optional description of the project.
     // Nullable: Allows this property to have a null value.
+    [StringLength(50)]
     public string? Description { get; set; }
 
     // The start date of the project.
