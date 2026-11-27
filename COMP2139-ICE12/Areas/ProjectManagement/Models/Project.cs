@@ -38,4 +38,5 @@ public class Project
     public string? Status { get; set; }
     
     public ICollection<ProjectTask>? ProjectTasks { get; set; }
+    public ICollection<ProjectComment>? ProjectComments { get; set; }
 }

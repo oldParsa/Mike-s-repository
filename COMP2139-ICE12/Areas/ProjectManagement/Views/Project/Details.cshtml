@@ -64,3 +64,25 @@
         </a>
     </div>
 </div>
+
+<section class="card mt-4" id="project-comments"
+         data-get-url="@Url.Action("GetComment", "ProjectComment", new { area = "ProjectManagement", projectId = Model.ProjectId })"
+         data-post-url="@Url.Action("AddComment", "ProjectComment", new { area = "ProjectManagement" })">
+    <div class="card-body">
+        <h3>Comments</h3>
+        <div id="comments-list" aria-live="polite">Loading comments...</div>
+        <form id="comment-form" action="@Url.Action("AddComment", "ProjectComment", new { area = "ProjectManagement" })" method="post" class="mt-3">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="ProjectId" value="@Model.ProjectId" />
+            <label for="comment-content" class="form-label">Add a comment</label>
+            <textarea id="comment-content" name="Content" class="form-control" rows="3"
+                      placeholder="Add a comment..." maxlength="2000" required></textarea>
+            <button type="submit" class="btn btn-success mt-2">Post Comment</button>
+            <p id="comment-status" role="status" class="mt-2 mb-0"></p>
+        </form>
+    </div>
+</section>
+
+@section Scripts {
+    <script src="~/js/projectComments.js" asp-append-version="true"></script>
+}

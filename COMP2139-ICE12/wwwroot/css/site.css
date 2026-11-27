@@ -29,3 +29,18 @@ body {
 .form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
   text-align: start;
 }
+
+/* Lab 9: responsive styling */
+body { background: #f5f7fb; color: #24334a; }
+.home-hero { background: #e8effc; padding: clamp(1.5rem, 5vw, 4rem); border-radius: 1rem; margin-top: 1rem; }
+.card { border-color: #dbe3ef; border-radius: .75rem; box-shadow: 0 3px 12px rgba(22,44,80,.06); }
+.project-comment { border-bottom: 1px solid #e1e7ef; padding: .75rem 0; }
+.comment-content { white-space: pre-wrap; overflow-wrap: anywhere; margin-bottom: .25rem; }
+.navbar-brand { white-space: normal; max-width: 100%; }
+.table td { overflow-wrap: anywhere; }
+@media (max-width: 767px) {
+  .navbar .input-group { flex-wrap: wrap; gap: .25rem; }
+  .navbar .input-group > .form-control, .navbar .input-group > .form-select { flex: 1 1 100%; }
+  .home-hero .display-4 { font-size: 2rem; }
+  .card-body { padding: 1rem; }
+}

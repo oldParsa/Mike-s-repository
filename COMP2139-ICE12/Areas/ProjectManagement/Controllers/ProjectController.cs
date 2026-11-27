@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Caching.Memory;
 using COMP2139_ICE12.Areas.ProjectManagement.Models;
 using COMP2139_ICE12.Data;
 using Microsoft.AspNetCore.Mvc;
@@ -10,12 +11,16 @@ namespace COMP2139_ICE12.Areas.ProjectManagement.Controllers;
 public class ProjectController : Controller
 {
     private readonly ApplicationDbContext _context;
+    private readonly ILogger<ProjectController> _logger;
+    private readonly IMemoryCache _cache;
 
     // Initializes a new instance of the ProjectController class with the given database context.
-    public ProjectController(ApplicationDbContext context)
+    public ProjectController(ApplicationDbContext context, ILogger<ProjectController> logger, IMemoryCache cache)
     {
         // Assign the injected database context to the private field
         _context = context;
+        _logger = logger;
+        _cache = cache;
     }
     
     // GET: Project/Index - Retrieves and displays all projects.
@@ -26,6 +31,7 @@ public class ProjectController : Controller
         var projects = await _context.Projects.ToListAsync();
 
         // Pass the list of projects to the Index view
+        _logger.LogInformation("Displaying {Count} projects", projects.Count);
         return View(projects);
     }
 
@@ -57,6 +63,7 @@ public class ProjectController : Controller
             // Save the project to the database asynchronously
             await _context.SaveChangesAsync();
 
+            _logger.LogInformation("Created project {ProjectId}", project.ProjectId);
             // Redirect to Index after successful creation
             return RedirectToAction("Index");
         }
@@ -174,11 +181,7 @@ public class ProjectController : Controller
 
 
     // Helper method to check if a project exists in the database by its ID.
-    private bool ProjectExists(int id) 
-    { 
-        // Check if any project record matches the given ID
-        return _context.Projects.Any(e => e.ProjectId == id); 
-    }
+
     
     // Lab 6 - Project Search Functionality
 // Custom route for search functionality
@@ -242,6 +245,8 @@ public class ProjectController : Controller
             // Save the deletion asynchronously
             await _context.SaveChangesAsync();
 
+            _cache.Remove($"project-comments:{id}");
+            _logger.LogInformation("Deleted project {ProjectId}", id);
             // Redirect back to Index after successful deletion
             return RedirectToAction("Index");
         }
