@@ -1,0 +1,42 @@
+@model COMP2139_ICE12.Areas.ProjectManagement.Models.Project
+
+<div class="project-summary">
+    <h5>
+        @Html.DisplayFor(m => m.Name, "ProjectName")
+    </h5>
+
+    <div>
+        @Html.DisplayFor(m => m.Description, "ProjectDescription")
+    </div>
+
+    <p><strong>Start Date:</strong>
+        @Html.DisplayFor(m => m.StartDate, "DateTime")
+    </p>
+
+    <p><strong>End Date:</strong>
+        @Html.DisplayFor(m => m.EndDate, "DateTime")
+    </p>
+
+    <p><strong>Status:</strong> @Model.Status</p>
+
+    <strong>Tasks:</strong>
+
+    @if (Model.ProjectTasks?.Any() == true)
+    {
+        <ul>
+            @foreach (var task in Model.ProjectTasks)
+            {
+                <li>
+                    @Html.DisplayFor(
+                        m => task.Title,
+                        "ProjectTaskTitle")
+                    <p>@task.Description</p>
+                </li>
+            }
+        </ul>
+    }
+    else
+    {
+        <p>No tasks assigned.</p>
+    }
+</div>
