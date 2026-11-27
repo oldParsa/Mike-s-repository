@@ -11,7 +11,7 @@ namespace COMP2139_ICE12.Areas.ProjectManagement.Controllers;
 /// Controller responsible for managing project tasks.
 /// </summary>
 [Area("ProjectManagement")]
-[Route("ProjectTask")]
+[Route("[area]/[controller]")]
 public class ProjectTaskController : Controller
 {
     /// <summary>
@@ -33,16 +33,27 @@ public class ProjectTaskController : Controller
     /// </summary>
     /// <param name="projectId">The project identifier.</param>
     /// <returns>A list of project tasks.</returns>
+   
+    /// <summary>
+    /// Displays all tasks that belong to a specific project.
+    /// </summary>
+    /// <param name="projectId">The project identifier.</param>
+    /// <returns>A list of project tasks.</returns>
     [HttpGet("Index/{projectId:int?}")]
-    public IActionResult Index(int projectId)
+    public async Task<IActionResult> Index(int projectId)
     {
-        var tasks = _context.ProjectTasks
-                            .Where(t => t.ProjectId == projectId)
-                            .ToList();
+        // Retrieve tasks for the selected project asynchronously
+        var tasks = await _context.ProjectTasks
+            .Where(t => t.ProjectId == projectId)
+            .ToListAsync();
+
+        // Store the project ID for use in the view
         ViewBag.ProjectId = projectId;
 
+        // Pass the task list to the Index view
         return View(tasks);
     }
+
 
     /// <summary>
     /// Displays the details of a selected project task.
@@ -100,7 +111,7 @@ public class ProjectTaskController : Controller
     {
         
         ViewBag.ProjectId = task.ProjectId;
-        if (ViewBag.ProjectId == 0)
+        if (!_context.Projects.Any(p => p.ProjectId == task.ProjectId))
         {
             return NotFound();
         } 
@@ -159,10 +170,13 @@ public class ProjectTaskController : Controller
         int id,
         [Bind("ProjectTaskId", "Title", "Description", "ProjectId")] ProjectTask task)
     {
-        if (id != task.ProjectTaskId)
+        if (id != task.ProjectTaskId || !_context.ProjectTasks.Any(t => t.ProjectTaskId == id))
         {
             return NotFound();
         }
+
+        if (!_context.Projects.Any(p => p.ProjectId == task.ProjectId))
+            ModelState.AddModelError(nameof(task.ProjectId), "Select an existing project.");
 
         if (ModelState.IsValid)
         {

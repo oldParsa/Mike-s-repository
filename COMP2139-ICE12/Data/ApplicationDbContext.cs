@@ -16,5 +16,11 @@ public class ApplicationDbContext : DbContext
     
     public DbSet<Project> Projects { get; set; }
     public DbSet<ProjectTask> ProjectTasks { get; set; }
-    // Add DbSet for other entities like Tasks in the future
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
+    {
+        base.OnModelCreating(modelBuilder);
+        // Keep the Lab 6 PostgreSQL schema; MVC validates the Lab 7 string lengths.
+        modelBuilder.Entity<Project>().Property(p => p.Name).HasColumnType("text");
+        modelBuilder.Entity<Project>().Property(p => p.Description).HasColumnType("text");
+    }
 }

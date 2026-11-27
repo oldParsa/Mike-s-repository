@@ -46,7 +46,6 @@
       <PackageReference Include="Microsoft.VisualStudio.Web.CodeGeneration" Version="9.0.12" />
       <PackageReference Include="Microsoft.VisualStudio.Web.CodeGeneration.Design" Version="9.0.12" />
       <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="9.0.1" />
-      <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL.Design" Version="1.1.0" />
     </ItemGroup>
 
     <ItemGroup>
@@ -70,6 +69,10 @@
       <UpToDateCheckInput Remove="Views\ProjectTask\Details.cshtml" />
       <UpToDateCheckInput Remove="Views\ProjectTask\Edit.cshtml" />
       <UpToDateCheckInput Remove="Views\ProjectTask\Index.cshtml" />
+    </ItemGroup>
+
+    <ItemGroup>
+      <Folder Include="Views\Shared\Components\" />
     </ItemGroup>
 
 </Project>

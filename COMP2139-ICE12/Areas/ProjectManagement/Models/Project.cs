@@ -19,7 +19,9 @@ public class Project
 
     // An optional description of the project.
     // Nullable: Allows this property to have a null value.
-    [StringLength(50)]
+    [StringLength(500)]
+    [DataType(DataType.MultilineText)]
+    [Display(Name = "Project Description")]
     public string? Description { get; set; }
 
     // The start date of the project.

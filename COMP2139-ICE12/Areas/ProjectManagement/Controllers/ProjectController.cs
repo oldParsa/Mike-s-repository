@@ -6,7 +6,7 @@ namespace COMP2139_ICE12.Areas.ProjectManagement.Controllers;
 
 // Controller responsible for managing Project CRUD operations in the COMP2139 ICE application.
 [Area("ProjectManagement")]
-[Route("[area]/[controller]/[action]")]
+[Route("[area]/[controller]/[action]/{id:int?}")]
 public class ProjectController : Controller
 {
     private readonly ApplicationDbContext _context;
@@ -20,14 +20,15 @@ public class ProjectController : Controller
     
     // GET: Project/Index - Retrieves and displays all projects.
     [HttpGet]
-    public IActionResult Index() 
-    {         
-        // Retrieve all project records from the database (Lab#3)
-        var projects = _context.Projects.ToList();
-        
-        // Pass the list of projects to the Index view for rendering
-        return View(projects); 
-    } 
+    public async Task<IActionResult> Index()
+    {
+        // Retrieve all project records asynchronously
+        var projects = await _context.Projects.ToListAsync();
+
+        // Pass the list of projects to the Index view
+        return View(projects);
+    }
+
 
     // GET: Project/Create - Renders the create project view form.
     [HttpGet]
@@ -39,21 +40,31 @@ public class ProjectController : Controller
     
     // POST: Project/Create - Processes new project submission and saves it to the database.
    
-    [HttpPost] 
-    [ValidateAntiForgeryToken] 
-    public IActionResult Create(Project project) 
-    { 
-        if (ModelState.IsValid) 
-        { 
-            // Convert to UTC before saving 
-            project.StartDate = ToUtc(project.StartDate); 
-            project.EndDate = ToUtc(project.EndDate); 
-            _context.Projects.Add(project); 
-            _context.SaveChanges(); 
-            return RedirectToAction("Index"); 
-        } 
-        return View(project); 
-    } 
+   
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Create(Project project)
+    {
+        if (ModelState.IsValid)
+        {
+            // Convert dates to UTC before saving
+            project.StartDate = ToUtc(project.StartDate);
+            project.EndDate = ToUtc(project.EndDate);
+
+            // Add the new project asynchronously
+            await _context.Projects.AddAsync(project);
+
+            // Save the project to the database asynchronously
+            await _context.SaveChangesAsync();
+
+            // Redirect to Index after successful creation
+            return RedirectToAction("Index");
+        }
+
+        // Return the form if validation fails
+        return View(project);
+    }
+
     private DateTime ToUtc(DateTime input) 
     { 
         if (input.Kind == DateTimeKind.Utc) 
@@ -63,83 +74,104 @@ public class ProjectController : Controller
         return input.ToUniversalTime(); 
     } 
     // GET: Project/Details/{id} - Displays details for a specific project.
+   
+    // GET: Project/Details/{id} - Displays details for a specific project.
     [HttpGet]
-    public IActionResult Details(int id) 
-    {   
-        // Query the database for the first project matching the specified ID
-        var project = _context.Projects.FirstOrDefault(p => p.ProjectId == id);
-        
+    public async Task<IActionResult> Details(int id)
+    {
+        // Query the database asynchronously for the project matching the ID
+        var project = await _context.Projects
+            .FirstOrDefaultAsync(p => p.ProjectId == id);
+
         // Return a 404 Not Found result if the project does not exist
         if (project == null)
         {
             return NotFound();
         }
-        
+
         // Pass the found project model to the Details view
-        return View(project); 
+        return View(project);
     }
 
+
     // GET: Project/Edit/{id} - Renders the edit view for an existing project.
+   
+    // GET: Project/Edit/{id} - Displays the edit form for a specific project.
     [HttpGet]
-    public IActionResult Edit(int id)
+    public async Task<IActionResult> Edit(int id)
     {
-        // Look up the project by its primary key in the database
-        var project = _context.Projects.Find(id);
-        
-        // Return 404 Not Found if the project does not exist
+        // Retrieve the project asynchronously using its primary key
+        var project = await _context.Projects.FindAsync(id);
+
+        // Return 404 if the project does not exist
         if (project == null)
         {
             return NotFound();
         }
-        
-        // Pass the project model to the Edit view for modification
+
+        // Pass the project to the Edit view
         return View(project);
     }
+
     
     // Lab4 - Part3 - #2 
     // POST: Project/Edit/{id} - Updates an existing project in the database.
+   
+    // Lab4 - Part3 - #2
+    // POST: Project/Edit/{id} - Updates an existing project in the database.
+   
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public IActionResult Edit(int id, [Bind("ProjectId","Name","Description")] Project project) 
-    { 
-        // Verify that the route ID matches the submitted project ID
-        if (id != project.ProjectId) 
-        { 
-            return NotFound(); 
-        } 
+    public async Task<IActionResult> Edit(
+        int id,
+        [Bind("ProjectId,Name,Description")] Project project)
+    {
+        // Verify that the route ID matches the project ID
+        if (id != project.ProjectId)
+        {
+            return NotFound();
+        }
 
-        // Check if the submitted form data is valid
-        //--Missing code
+        // Find the existing project asynchronously
+        var existingProject = await _context.Projects.FindAsync(id);
+
+        if (existingProject == null)
+        {
+            return NotFound();
+        }
+
         if (ModelState.IsValid)
         {
-            project.StartDate = ToUtc(project.StartDate);
-            project.EndDate = ToUtc(project.EndDate);
-        
-            try 
-            { 
-                // Mark the project entity as modified and save updates to the database
-                _context.Projects.Update(project); 
-                _context.SaveChanges(); 
-            } 
-            catch (DbUpdateConcurrencyException) 
-            { 
-                // Handle concurrency conflicts by checking if the project still exists
-                if (!ProjectExists(project.ProjectId)) 
-                { 
-                    return NotFound(); 
-                } 
-                else 
-                { 
-                    throw; 
-                } 
-            } 
-            // Redirect to Index upon successful update
-            return RedirectToAction("Index"); 
-        } 
-        
-        // Return view with model if validation fails
-        return View(project); 
-    } 
+            // Update only the editable fields
+            existingProject.Name = project.Name;
+            existingProject.Description = project.Description;
+
+            try
+            {
+                // Save changes asynchronously
+                await _context.SaveChangesAsync();
+            }
+            catch (DbUpdateConcurrencyException)
+            {
+                // Check whether the project still exists
+                bool projectExists = await _context.Projects
+                    .AnyAsync(p => p.ProjectId == id);
+
+                if (!projectExists)
+                {
+                    return NotFound();
+                }
+
+                throw;
+            }
+
+            return RedirectToAction(nameof(Index));
+        }
+
+        return View(project);
+    }
+
+
 
     // Helper method to check if a project exists in the database by its ID.
     private bool ProjectExists(int id) 
@@ -152,7 +184,7 @@ public class ProjectController : Controller
 // Custom route for search functionality
 // Accessible at /Projects/Search/{searchString?}
 
-    [HttpGet("Search/{searchString?}")]
+    [HttpGet]
     public async Task<IActionResult> Search(string searchString)
     {
         var projectsQuery = _context.Projects.AsQueryable();
@@ -171,40 +203,51 @@ public class ProjectController : Controller
     
 
     // GET: Project/Delete/{id} - Renders the delete confirmation view for a specific project.
+   
+    // GET: Project/Delete/{id} - Displays a confirmation page before deleting a project.
     [HttpGet]
-    public IActionResult Delete(int id)
+    public async Task<IActionResult> Delete(int id)
     {
-        // Retrieve the project to be deleted by ID
-        var project = _context.Projects.FirstOrDefault(p => p.ProjectId == id);
-        
-        // Return 404 Not Found if the project does not exist
+        // Retrieve the project asynchronously from the database
+        var project = await _context.Projects
+            .FirstOrDefaultAsync(p => p.ProjectId == id);
+
+        // Return 404 if the project does not exist
         if (project == null)
         {
             return NotFound();
         }
-        
-        // Pass the project model to the delete confirmation view
+
+        // Pass the project to the Delete confirmation view
         return View(project);
     }
+
     
+    // POST: Project/DeleteConfirmed/{id} - Confirms and executes the deletion of a project.
+   
     // POST: Project/DeleteConfirmed/{id} - Confirms and executes the deletion of a project.
     [HttpPost, ActionName("DeleteConfirmed")]
     [ValidateAntiForgeryToken]
-    public IActionResult DeleteConfirmed(int id)
+    public async Task<IActionResult> DeleteConfirmed(int id)
     {
-        // Find the project record in the database by ID
-        var project = _context.Projects.Find(id);
-        
+        // Find the project record asynchronously by ID
+        var project = await _context.Projects.FindAsync(id);
+
         // If found, remove it from the context and save database changes
         if (project != null)
-        {   
-            //Remove the project entity from the database context then save changes to the database
-          _context.Projects.Remove(project);
-            _context.SaveChanges();
-            // Redirect back to the Index action after successful deletion
+        {
+            // Remove the project entity from the database context
+            _context.Projects.Remove(project);
+
+            // Save the deletion asynchronously
+            await _context.SaveChangesAsync();
+
+            // Redirect back to Index after successful deletion
             return RedirectToAction("Index");
         }
-        // Return view if project was not found
+
+        // Return NotFound if project was not found
         return NotFound();
     }
+
 }

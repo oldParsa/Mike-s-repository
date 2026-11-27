@@ -35,32 +35,24 @@ public class HomeController : Controller
     {
         if (searchType == "Projects")
         {
-            return RedirectToAction("Search", "Project", new { searchString = searchString });
+            return RedirectToAction("Search", "Project", new { area = "ProjectManagement", searchString = searchString });
         }
         if (searchType == "Tasks")
         {
-            return RedirectToAction("Search", "ProjectTask", new { searchString = searchString });
+            return RedirectToAction("Search", "ProjectTask", new { area = "ProjectManagement", searchString = searchString });
         }
         return RedirectToAction("Index");
     }
     
-    [Route("Home/Error/{statusCode?}")]
-    public IActionResult Error(int statusCode)
-    {
-        return View();
-    }
-    
-    // Lab 6 - NotFound() Action added
-    public IActionResult NotFound(int statusCode)
+    // Lab 6 - handle status-code errors.
+    [Route("Home/NotFound/{statusCode:int}")]
+    public IActionResult StatusError(int statusCode)
     {
         if (statusCode == 404)
-        {
             return View("NotFound");
-        }
 
-        return View("Error");
+        return View("Error", new ErrorViewModel { RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier });
     }
-    
 
     [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
     public IActionResult Error()

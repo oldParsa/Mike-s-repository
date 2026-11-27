@@ -22,7 +22,7 @@ namespace COMP2139_ICE12.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
-            modelBuilder.Entity("COMP2139_ICE12.Models.Project", b =>
+            modelBuilder.Entity("COMP2139_ICE12.Areas.ProjectManagement.Models.Project", b =>
                 {
                     b.Property<int>("ProjectId")
                         .ValueGeneratedOnAdd()
@@ -31,6 +31,7 @@ namespace COMP2139_ICE12.Migrations
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("ProjectId"));
 
                     b.Property<string>("Description")
+                        .HasMaxLength(500)
                         .HasColumnType("text");
 
                     b.Property<DateTime>("EndDate")
@@ -38,6 +39,7 @@ namespace COMP2139_ICE12.Migrations
 
                     b.Property<string>("Name")
                         .IsRequired()
+                        .HasMaxLength(100)
                         .HasColumnType("text");
 
                     b.Property<DateTime>("StartDate")
@@ -51,7 +53,7 @@ namespace COMP2139_ICE12.Migrations
                     b.ToTable("Projects");
                 });
 
-            modelBuilder.Entity("COMP2139_ICE12.Models.ProjectTask", b =>
+            modelBuilder.Entity("COMP2139_ICE12.Areas.ProjectManagement.Models.ProjectTask", b =>
                 {
                     b.Property<int>("ProjectTaskId")
                         .ValueGeneratedOnAdd()
@@ -77,9 +79,9 @@ namespace COMP2139_ICE12.Migrations
                     b.ToTable("ProjectTasks");
                 });
 
-            modelBuilder.Entity("COMP2139_ICE12.Models.ProjectTask", b =>
+            modelBuilder.Entity("COMP2139_ICE12.Areas.ProjectManagement.Models.ProjectTask", b =>
                 {
-                    b.HasOne("COMP2139_ICE12.Models.Project", "Project")
+                    b.HasOne("COMP2139_ICE12.Areas.ProjectManagement.Models.Project", "Project")
                         .WithMany("ProjectTasks")
                         .HasForeignKey("ProjectId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -88,7 +90,7 @@ namespace COMP2139_ICE12.Migrations
                     b.Navigation("Project");
                 });
 
-            modelBuilder.Entity("COMP2139_ICE12.Models.Project", b =>
+            modelBuilder.Entity("COMP2139_ICE12.Areas.ProjectManagement.Models.Project", b =>
                 {
                     b.Navigation("ProjectTasks");
                 });

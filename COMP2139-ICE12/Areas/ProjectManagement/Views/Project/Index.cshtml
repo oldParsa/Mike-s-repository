@@ -20,6 +20,8 @@
             <th>Name</th> 
             <th>Description</th> 
             <th>Action</th>  
+            <th>Summary</th>
+
             <!-- Add other project properties as needed --> 
         </tr> 
         </thead> 
@@ -43,6 +45,13 @@
                     <a asp-action="Edit" asp-route-id="@project.ProjectId" class="btn btn-danger">Edit</a> 
                     <a asp-controller="ProjectTask" asp-action="Index" asp-route-projectId="@project.ProjectId" class="btn btn-warning">View Tasks</a> 
                 </td> 
+                
+                <td>
+                    @await Component.InvokeAsync(
+                        "ProjectSummary",
+                        new { projectId = project.ProjectId })
+                </td>
+
                 <!-- Render other project properties as needed --> 
             </tr> 
         } 
