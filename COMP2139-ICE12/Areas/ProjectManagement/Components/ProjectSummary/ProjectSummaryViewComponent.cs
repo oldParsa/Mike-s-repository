@@ -17,6 +17,7 @@ public class ProjectSummaryViewComponent : ViewComponent
     public async Task<IViewComponentResult> InvokeAsync(int projectId)
     {
         var project = await _context.Projects
+            .AsNoTracking()
             .Include(p => p.ProjectTasks)
             .FirstOrDefaultAsync(p => p.ProjectId == projectId);
 
@@ -25,6 +26,6 @@ public class ProjectSummaryViewComponent : ViewComponent
             return Content("Project not found.");
         }
 
-        return View(project);
+        return View("~/Views/Shared/Components/ProjectSummary/Default.cshtml", project);
     }
 }

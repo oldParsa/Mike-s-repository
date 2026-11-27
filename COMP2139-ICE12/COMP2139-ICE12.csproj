@@ -38,21 +38,13 @@
     </ItemGroup>
 
     <ItemGroup>
-    
       <PackageReference Include="Microsoft.EntityFrameworkCore" Version="9.0.12" />
-    
-      <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="9.0.12">
-        <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
-        <PrivateAssets>all</PrivateAssets>
-      </PackageReference>
-    
       <PackageReference Include="Microsoft.EntityFrameworkCore.Tools" Version="9.0.12">
         <PrivateAssets>all</PrivateAssets>
         <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
       </PackageReference>
       <PackageReference Include="Microsoft.VisualStudio.Web.CodeGeneration" Version="9.0.12" />
       <PackageReference Include="Microsoft.VisualStudio.Web.CodeGeneration.Design" Version="9.0.12" />
-      <PackageReference Include="Npgsql" Version="10.0.3" />
       <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="9.0.1" />
     </ItemGroup>
 

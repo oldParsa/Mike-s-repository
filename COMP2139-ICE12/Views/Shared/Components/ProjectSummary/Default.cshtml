@@ -1,9 +1,9 @@
 @model COMP2139_ICE12.Areas.ProjectManagement.Models.Project
 
 <div class="project-summary">
-    <h5>
+    <div class="fw-bold">
         @Html.DisplayFor(m => m.Name, "ProjectName")
-    </h5>
+    </div>
 
     <div>
         @Html.DisplayFor(m => m.Description, "ProjectDescription")
@@ -30,7 +30,7 @@
                     @Html.DisplayFor(
                         m => task.Title,
                         "ProjectTaskTitle")
-                    <p>@task.Description</p>
+                    @Html.DisplayFor(m => task.Description, "ProjectDescription")
                 </li>
             }
         </ul>

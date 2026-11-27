@@ -8,19 +8,22 @@
     string? searchString = ViewData["SearchString"] as string;
 }
 
+<h2>Projects</h2>
+
 <!-- Lab4 - Part5 - #1 --> 
 <a asp-action="Create" class="btn btn-primary mb-3">Create New Project</a> 
 
 @if (Model.Any()) // to determine if there are any projects to display 
 { 
-    <table class="table"> 
-        <thead> 
+    <div class="table-responsive">
+    <table class="table table-striped"> 
+        <thead class="table-dark"> 
         <tr> 
             <th>ID</th> 
             <th>Name</th> 
             <th>Description</th> 
-            <th>Action</th>  
             <th>Summary</th>
+            <th>Action</th>
 
             <!-- Add other project properties as needed --> 
         </tr> 
@@ -38,6 +41,11 @@
                     @Html.DisplayFor(model => project.Description, "ProjectDescription")
                 </td>
                 <td>
+                    @await Component.InvokeAsync(
+                        "ProjectSummary",
+                        new { projectId = project.ProjectId })
+                </td>
+                <td>
                     <!-- Details -->    
                     <a asp-action="Details" asp-route-id="@project.ProjectId" class="btn btn-info">Details</a> 
                     <!-- Delete --> 
@@ -46,17 +54,14 @@
                     <a asp-controller="ProjectTask" asp-action="Index" asp-route-projectId="@project.ProjectId" class="btn btn-warning">View Tasks</a> 
                 </td> 
                 
-                <td>
-                    @await Component.InvokeAsync(
-                        "ProjectSummary",
-                        new { projectId = project.ProjectId })
-                </td>
+
 
                 <!-- Render other project properties as needed --> 
             </tr> 
         } 
         </tbody> 
-    </table> 
+    </table>
+    </div> 
 } 
 else 
 { 
